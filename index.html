@@ -15,7 +15,7 @@ body{background:radial-gradient(ellipse at 50% 0,#38554a,#172c29 80%);min-height
 <div id="shopModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="window"><div class="windowhead"><span aria-hidden="true">🏪</span><h3 id="shopTitle"></h3><button id="shopClose" aria-label="離開商店">✕</button></div><div class="windowbody"><p id="shopGreeting"></p><div class="menu" id="menu"></div></div><div class="windowfoot"><strong id="shopBalance"></strong><button id="shopBack" class="primary">返回市場</button></div></div></div>
 <div id="bagModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bagTitle"><div class="window"><div class="windowhead"><h3 id="bagTitle">購物袋</h3><button id="bagClose" aria-label="關閉購物袋">✕</button></div><div class="windowbody"><h3>本關商品</h3><div id="cart"></div><p class="muted">前往下一站後，本關商品會留在今日紀錄。</p><h3 style="margin-top:18px">今日旅程</h3><div id="history" class="log muted"></div></div><div class="windowfoot"><strong id="bagTotal"></strong><button id="bagBack" class="primary">返回市場</button></div></div></div>
 <div id="travelModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="travelTitle"><div class="window"><div class="windowhead"><h3 id="travelTitle">準備出發</h3><button id="travelClose" aria-label="繼續逛街">✕</button></div><div class="windowbody"><h2 id="travelNext"></h2><p id="travelMessage"></p><div id="travelReceipt" class="log"></div></div><div class="windowfoot"><button id="travelBack">繼續逛街</button><button id="travelGo" class="primary">出發 →</button></div></div></div>
-<section id="result" class="hidden"></section><div id="toast" class="hidden" role="status" aria-live="polite"></div><footer>MARKET ADVENTURE · v0.2.0</footer></main>
+<section id="result" class="hidden"></section><div id="toast" class="hidden" role="status" aria-live="polite"></div><footer>MARKET ADVENTURE · v0.2.1</footer></main>
 <script>
 'use strict';
 // [價格(kcal), 全穀雜糧(碗), 豆魚蛋肉(份), 乳品(杯), 蔬菜(份), 水果(份), 油脂(茶匙), 堅果(份)]
@@ -86,7 +86,7 @@ function renderCart(){updateHud();$('cart').replaceChildren();if(!state.cart.len
 $('next').onclick=()=>{const s=stages[state.step],next=stages[state.step+1];$('travelNext').textContent=next?'前往 '+next.title:'回到家・揭曉市場的秘密';$('travelMessage').textContent=state.cart.length?'這是本次選擇的商品。確認後就前往下一站。':s.key==='snack'?'這次沒有購買點心，仍可直接出發。':'這一餐尚未安排食物。你可以返回市場，也可以繼續旅程。';$('travelReceipt').textContent=state.cart.length?state.cart.map(x=>x.item.name+' × '+x.qty).join('、'):'未購買商品';modalOpen('travelModal')};
 $('travelGo').onclick=()=>{if(modal!=='travelModal'||state.finished)return;modalClose(false);state.locked.push({title:stages[state.step].title,key:stages[state.step].key,items:state.cart});state.cart=[];if(state.step===stages.length-1){finish();return}state.step++;renderStage();toast('抵達 '+stages[state.step].title+'！')};
 function buildMap(){
-if(game&&scene){scene.scene.restart();return}
+if(game&&scene){scene.player=null;scene.scene.restart();return}
 if(game){game.destroy(true);game=null;scene=null}
 $('map').replaceChildren();if(!window.Phaser){$('map').textContent='地圖暫時無法載入，仍可點選店家完成遊戲。';return}
 class Market extends Phaser.Scene{
@@ -107,7 +107,7 @@ class Market extends Phaser.Scene{
  for(let j=0;j<8;j++)this.add.rectangle(x-109+j*31,80,31,18,j%2?0xf7e9cf:base);
  this.add.rectangle(x,199,92,15,0xb7a180);this.add.ellipse(x,221,56,12,0xffffff,.30);
  const mark=this.add.text(x,218,'▼',{fontSize:'20px',color:'#fff2c4',stroke:'#61543d',strokeThickness:3}).setOrigin(.5);this.tweens.add({targets:mark,y:212,duration:650,yoyo:true,repeat:-1});
- const zone=this.add.zone(x,120,248,176).setInteractive({useHandCursor:true});zone.on('pointerdown',()=>{this.target=null;this.player.setPosition(x,237);openShop(i)});
+ const zone=this.add.zone(x,120,248,176).setInteractive({useHandCursor:true});zone.on('pointerdown',()=>{this.target=null;this.last=i;this.player.setPosition(x,237);this.nameTag.setPosition(x,185);openShop(i)});
  this.stalls.push({x,rect,mark})});
  for(let i=0;i<2;i++){const x=20+i*860;this.add.rectangle(x,220,8,55,0x5f5949);this.add.circle(x,188,11,0xfde3a1);if(evening)this.add.circle(x,188,27,0xffd987,.12)}
  this.player=this.add.container(450,350,[this.add.ellipse(0,18,40,13,0x213329,.26),this.add.rectangle(-7,12,11,18,0x3f4d57),this.add.rectangle(7,12,11,18,0x3f4d57),this.add.rectangle(0,-3,29,33,0x447cbd).setStrokeStyle(2,0x2d5279),this.add.rectangle(0,-3,12,19,0xdfb55d),this.add.circle(0,-25,16,0xe9b88a),this.add.rectangle(0,-36,29,8,0x544031),this.add.circle(-5,-23,2,0x3a3028),this.add.circle(5,-23,2,0x3a3028)]).setDepth(5);
@@ -116,7 +116,7 @@ class Market extends Phaser.Scene{
  this.input.on('pointerdown',p=>{if(activeModal()||p.y<225||p.y>417)return;this.target={x:p.x,y:p.y};const ring=this.add.circle(p.x,p.y,9,0xffd878,.7).setStrokeStyle(2,0xffffff);this.tweens.add({targets:ring,scale:2.4,alpha:0,duration:350,onComplete:()=>ring.destroy()})});
  this.cameras.main.fadeIn(220,30,50,42)}
  highlight(i){this.stalls.forEach((s,j)=>s.rect.setStrokeStyle(i===j?5:3,i===j?0x427f55:0x6e614c))}
- update(t,dt){if(!this.player||activeModal())return;let dx=0,dy=0;if(this.keys.left.isDown||this.wasd.A.isDown||held==='left')dx--;if(this.keys.right.isDown||this.wasd.D.isDown||held==='right')dx++;if(this.keys.up.isDown||this.wasd.W.isDown||held==='up')dy--;if(this.keys.down.isDown||this.wasd.S.isDown||held==='down')dy++;if(dx||dy)this.target=null;else if(this.target){const x=this.target.x-this.player.x,y=this.target.y-this.player.y;if(Math.hypot(x,y)<7)this.target=null;else{dx=x;dy=y}}
+ update(t,dt){if(!this.player||activeModal()||state.finished)return;let dx=0,dy=0;if(this.keys.left.isDown||this.wasd.A.isDown||held==='left')dx--;if(this.keys.right.isDown||this.wasd.D.isDown||held==='right')dx++;if(this.keys.up.isDown||this.wasd.W.isDown||held==='up')dy--;if(this.keys.down.isDown||this.wasd.S.isDown||held==='down')dy++;if(dx||dy)this.target=null;else if(this.target){const x=this.target.x-this.player.x,y=this.target.y-this.player.y;if(Math.hypot(x,y)<7)this.target=null;else{dx=x;dy=y}}
  const len=Math.hypot(dx,dy)||1;this.player.x=Phaser.Math.Clamp(this.player.x+dx/len*Math.min(dt,40)*.24,25,875);this.player.y=Phaser.Math.Clamp(this.player.y+dy/len*Math.min(dt,40)*.24,229,410);this.nameTag.setPosition(this.player.x,this.player.y-52);
  let near=-1;if(this.player.y<248)this.stalls.forEach((s,i)=>{if(Math.abs(s.x-this.player.x)<53)near=i});if(near>=0&&near!==this.last){this.target=null;this.last=near;openShop(near)}else this.last=near
  }}
