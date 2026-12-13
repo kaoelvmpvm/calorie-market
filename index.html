@@ -9,7 +9,7 @@
 <body><main class="wrap"><header><h1>熱量交易市場</h1><button id="reset">重新開始</button></header>
 <section id="intro" class="panel"><h2>第一關｜領取今日購物金</h2><p>今天你是市場探險家，要替一位虛擬人物安排一天的飲食。選擇角色，領取購物金，再到市場自由選購！</p><div id="roles" class="grid"></div><p class="muted">角色資料皆為虛構，不需要輸入自己的身高、體重或其他個人資料。</p><button id="start" class="primary" disabled>領取購物金並出發</button></section>
 <section id="play" class="hidden"><div class="hud"><span class="pill" id="stage"></span><span class="pill" id="roleName"></span><span class="pill money" id="balance"></span><span class="pill" id="totalCount"></span></div><div class="layout"><div><div class="panel"><h2 id="marketTitle"></h2><p id="marketStory"></p><div class="mapbox"><div id="map"></div><div class="controls" aria-label="移動控制"><button data-dir="left" aria-label="向左">←</button><button data-dir="up" aria-label="向上">↑</button><button data-dir="down" aria-label="向下">↓</button><button data-dir="right" aria-label="向右">→</button></div></div><p class="muted">方向鍵／畫面方向鈕移動，靠近店家即可開店；也可直接點選店家。</p><div class="storebuttons" id="stores"></div></div><div class="panel"><h3 id="shopTitle">請選擇店家</h3><div class="menu" id="menu"></div></div></div><div><div class="panel"><h3>本關購物袋</h3><div id="cart"></div><p id="subtotal"></p><p class="muted">前往下一站後，本關商品將保留在今日清單。</p><div class="stageactions"><button id="next" class="primary next">前往下一站 →</button></div></div><div class="panel"><h3>今日購物紀錄</h3><div id="history" class="log muted"></div></div></div></div></section>
-<section id="result" class="hidden"></section><div id="toast" class="hidden" role="status" aria-live="polite"></div><footer>教學遊戲原型 v0.1.1 · 所有數值均為虛構角色及示意餐點估算</footer></main>
+<section id="result" class="hidden"></section><div id="toast" class="hidden" role="status" aria-live="polite"></div><footer>教學遊戲原型 v0.1.2 · 所有數值均為虛構角色及示意餐點估算</footer></main>
 <script>
 'use strict';
 // [價格(kcal), 全穀雜糧(碗), 豆魚蛋肉(份), 乳品(杯), 蔬菜(份), 水果(份), 油脂(茶匙), 堅果(份)]
@@ -39,7 +39,7 @@ const roles=[
  {name:'小安',age:13,h:153,w:44,sex:'f',pa:1.16,life:'每天步行上學，課後喜歡閱讀。'},
  {name:'阿哲',age:14,h:166,w:54,sex:'m',pa:1.13,life:'搭公車上學，午休偶爾打球。'},
  {name:'小晴',age:14,h:160,w:50,sex:'f',pa:1.31,life:'放學參加舞蹈社，喜歡戶外活動。'},
- {name:'宇翔',age:15,h:173,w:60,sex:'m',pa:1.26,life:'放學參加籃球隊練習。'}
+ {name:'宇翔',age:15,h:160,w:50,sex:'m',pa:1.26,life:'放學參加籃球隊練習。'}
 ];
 const stages=[
  {key:'breakfast',label:'第二關｜早餐',title:'早安市場',story:'新的一天開始了！今天想替角色準備什麼早餐？'},
