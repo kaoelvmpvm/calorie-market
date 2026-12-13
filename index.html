@@ -96,7 +96,7 @@ body.in-game footer{display:none}
 <div id="shopModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="window"><div class="windowhead"><span aria-hidden="true">🏪</span><h3 id="shopTitle"></h3><button id="shopClose" aria-label="離開商店">✕</button></div><div class="windowbody"><p id="shopGreeting"></p><div class="menu" id="menu"></div></div><div class="windowfoot"><strong id="shopBalance"></strong><button id="shopBack" class="primary">返回市場</button></div></div></div>
 <div id="bagModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bagTitle"><div class="window"><div class="windowhead"><h3 id="bagTitle">購物袋</h3><button id="bagClose" aria-label="關閉購物袋">✕</button></div><div class="windowbody"><h3>本關商品</h3><div id="cart" class="bag-grid"></div><h3 style="margin-top:20px">先前已購商品</h3><div id="history"></div></div><div class="windowfoot"><strong id="bagTotal"></strong><button id="bagBack" class="primary">返回市場</button></div></div></div>
 <div id="travelModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="travelTitle"><div class="window"><div class="windowhead"><h3 id="travelTitle">準備出發</h3><button id="travelClose" aria-label="繼續逛街">✕</button></div><div class="windowbody"><h2 id="travelNext"></h2><p id="travelMessage"></p><div id="travelReceipt" class="log"></div></div><div class="windowfoot"><button id="travelBack">繼續逛街</button><button id="travelGo" class="primary">出發 →</button></div></div></div>
-<section id="result" class="hidden"></section><div id="toast" class="hidden" role="status" aria-live="polite"></div><footer>MARKET ADVENTURE · v0.7.2</footer></main>
+<section id="result" class="hidden"></section><div id="toast" class="hidden" role="status" aria-live="polite"></div><footer>MARKET ADVENTURE · v0.7.3</footer></main>
 <script>
 'use strict';
 // [價格(kcal), 全穀雜糧(碗), 豆魚蛋肉(份), 乳品(杯), 蔬菜(份), 水果(份), 油脂(茶匙), 堅果(份)]
@@ -154,7 +154,7 @@ foods.snack.push(
 {name:'傳統糕餅舖',items:[F('鳳梨酥','1個',180,.35,0,0,0,0,2),F('綠豆糕','1塊',120,.35,.2,0,0,0,1),F('花生麻糬','1顆',150,.35,0,0,0,0,1,.5),F('芝麻湯圓','3顆',240,.5,0,0,0,0,2,.5),F('黑糖發糕','1塊',180,.55),F('原味米餅','1小包',110,.35,0,0,0,0,.4),F('蒸芋頭','100g',120,.45),F('無糖芝麻豆漿','300mL',150,0,1.5,0,0,0,0,.5)]});
 
 // Pixel artwork pilot: original gameplay remains available if an asset is missing.
-const pixelKeys=["morning-bg","road","sidewalk","breakfast","soy","convenience","lamp","bench","tree","scooter","mailbox"];
+const pixelKeys=["morning-bg","road","sidewalk","breakfast","soy","convenience","lamp","bench","tree","scooter","mailbox","bakery","porridge","brunch"];
 const pixelLocal={};
 const pixelPath=k=>pixelLocal[k]||'assets/pixel/'+k+'.webp';
 const pixelMode=new URLSearchParams(location.search).get('art')==='local';
@@ -228,7 +228,7 @@ class Market extends Phaser.Scene{
  const pixel=phase===0&&this.hasArt('morning-bg');if(pixel){this.art('morning-bg',0,-70,W,294);this.art('sidewalk',0,195,W,43);this.art('road',0,238,W,162);this.art('sidewalk',0,400,W,90)}
  if(!pixel)for(let i=0;i<Math.ceil(W/94);i++){const x=22+i*94;this.add.ellipse(x,455,42,15,0x2a4433,.22);this.add.rectangle(x,442,8,32,0x84654a);this.add.circle(x,421,22,0x477553);this.add.circle(x-8,413,12,0x699163)}
  this.stalls=[];const palette=[0xc7794f,0x559a88,0x8a83b5,0xbc9a45,0x647fa4,0x9b6c7c];
- stores.forEach((s,i)=>{const x=135+i*275,base=palette[i%palette.length];const artKey=['breakfast','soy','convenience'][i];let rect;if(pixel&&artKey&&this.hasArt(artKey)){const tex=this.textures.get('pixel-'+artKey).getSourceImage();const height=250*tex.height/tex.width;this.art(artKey,x-125,224-height,250,height);rect=null; // Pixel art needs no visible selection rectangle; the separate zone handles input.this.add.text(x,46,s.name,{fontFamily:'sans-serif',fontSize:'19px',color:'#fff6df',backgroundColor:'#304b42',padding:{x:12,y:5},fontStyle:'bold'}).setOrigin(.5)}else{this.add.rectangle(x+5,126,254,180,0x3c4c36,.25);
+ stores.forEach((s,i)=>{const x=135+i*275,base=palette[i%palette.length];const artKey=['breakfast','soy','convenience','bakery','porridge','brunch'][i];let rect;if(pixel&&artKey&&this.hasArt(artKey)){const tex=this.textures.get('pixel-'+artKey).getSourceImage();const height=250*tex.height/tex.width;this.art(artKey,x-125,224-height,250,height);rect=null; /* Separate invisible zone handles input. */ if(i<3)this.add.text(x,46,s.name,{fontFamily:'sans-serif',fontSize:'19px',color:'#fff6df',backgroundColor:'#304b42',padding:{x:12,y:5},fontStyle:'bold'}).setOrigin(.5)}else{this.add.rectangle(x+5,126,254,180,0x3c4c36,.25);
  rect=this.add.rectangle(x,120,248,176,0xf3dfb6).setStrokeStyle(3,0x6e614c);
  this.add.rectangle(x,40,258,36,base);this.add.rectangle(x,58,254,12,0x4d5747);this.add.text(x,39,s.name,{fontFamily:'sans-serif',fontSize:'22px',color:'#fff6df',fontStyle:'bold'}).setOrigin(.5);
  this.add.rectangle(x,137,64,84,0x806248);this.add.rectangle(x,135,48,66,0xa78660);this.add.circle(x+15,140,4,0xf4cf83);
