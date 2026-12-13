@@ -82,6 +82,7 @@ body.in-game footer{display:none}
 .retry-confirm input{width:22px;height:22px;flex:none;accent-color:#315d49}
 #again:disabled{opacity:.5;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){#play #next,.mission-banner .mission-icon,.resultrow .bar i{animation:none!important}}
+#play.fallback #stores{max-height:40vh;overflow:auto;align-content:flex-start;background:#344d40e8;border-radius:10px;padding:8px}#play #next{max-width:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
 </head>
@@ -91,11 +92,11 @@ body.in-game footer{display:none}
 <div class="hud"><div class="hudgroup"><div class="timebox"><span id="clock"></span><span id="marketTitle"></span></div></div><div class="hudgroup"><span class="pill money" id="balance"></span><button id="bagOpen">🛍 購物袋 <span id="totalCount"></span></button></div></div>
 <div class="controls" aria-label="移動控制"><button data-dir="left" aria-label="向左">←</button><button data-dir="up" aria-label="向上">↑</button><button data-dir="down" aria-label="向下">↓</button><button data-dir="right" aria-label="向右">→</button></div>
 <div class="storebuttons" id="stores"></div><button id="reset" aria-label="重新開始">↻ 重新開始</button></section>
-<div id="tutorialModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle"><div class="window"><div class="windowhead"><span aria-hidden="true">🗺</span><h3 id="tutorialTitle">市場冒險・新手教學</h3></div><div class="windowbody"><p>歡迎來到市場！今天請替你的角色安排飲食。</p><div class="tutorial-step"><span class="ticon">↔</span><div><b>移動角色</b><p>使用方向鍵、WASD、觸控方向鈕，或直接點道路上的位置。</p></div></div><div class="tutorial-step"><span class="ticon">🏪</span><div><b>探索商店</b><p>靠近店門或點選店家，即可開啟菜單並選購商品。</p></div></div><div class="tutorial-step"><span class="ticon">🛍</span><div><b>查看購物袋</b><p>右上角顯示購物金與購物袋，可查看購買內容及調整本關商品。</p></div></div><div class="tutorial-step"><span class="ticon">→</span><div><b>前往下一站</b><p>探索完畢後，前往道路右端的出口，開始下一個時段。</p></div></div></div><div class="windowfoot"><strong id="tutorialBudget"></strong><button id="tutorialGo" class="primary">開始探索 →</button></div></div></div>
+<div id="tutorialModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle"><div class="window"><div class="windowhead"><span aria-hidden="true">🗺</span><h3 id="tutorialTitle">市場冒險・新手教學</h3></div><div class="windowbody"><p>歡迎來到市場！今天請替你的角色安排飲食。</p><div class="tutorial-step"><span class="ticon">↔</span><div><b>移動角色</b><p>使用方向鍵、WASD、觸控方向鈕，或直接點道路上的位置。</p></div></div><div class="tutorial-step"><span class="ticon">🏪</span><div><b>探索商店</b><p>靠近店門或點選店家，即可開啟菜單並選購商品。沿道路向右移動，就能發現更多店家。</p></div></div><div class="tutorial-step"><span class="ticon">🛍</span><div><b>查看購物袋</b><p>右上角顯示購物金與購物袋，可查看購買內容及調整本關商品。</p></div></div><div class="tutorial-step"><span class="ticon">→</span><div><b>前往下一站</b><p>探索完畢後，前往道路右端的出口，開始下一個時段。</p></div></div></div><div class="windowfoot"><strong id="tutorialBudget"></strong><button id="tutorialGo" class="primary">開始探索 →</button></div></div></div>
 <div id="shopModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="window"><div class="windowhead"><span aria-hidden="true">🏪</span><h3 id="shopTitle"></h3><button id="shopClose" aria-label="離開商店">✕</button></div><div class="windowbody"><p id="shopGreeting"></p><div class="menu" id="menu"></div></div><div class="windowfoot"><strong id="shopBalance"></strong><button id="shopBack" class="primary">返回市場</button></div></div></div>
 <div id="bagModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bagTitle"><div class="window"><div class="windowhead"><h3 id="bagTitle">購物袋</h3><button id="bagClose" aria-label="關閉購物袋">✕</button></div><div class="windowbody"><h3>本關商品</h3><div id="cart" class="bag-grid"></div><h3 style="margin-top:20px">先前已購商品</h3><div id="history"></div></div><div class="windowfoot"><strong id="bagTotal"></strong><button id="bagBack" class="primary">返回市場</button></div></div></div>
 <div id="travelModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="travelTitle"><div class="window"><div class="windowhead"><h3 id="travelTitle">準備出發</h3><button id="travelClose" aria-label="繼續逛街">✕</button></div><div class="windowbody"><h2 id="travelNext"></h2><p id="travelMessage"></p><div id="travelReceipt" class="log"></div></div><div class="windowfoot"><button id="travelBack">繼續逛街</button><button id="travelGo" class="primary">出發 →</button></div></div></div>
-<section id="result" class="hidden"></section><div id="toast" class="hidden" role="status" aria-live="polite"></div><footer>MARKET ADVENTURE · v0.5.0</footer></main>
+<section id="result" class="hidden"></section><div id="toast" class="hidden" role="status" aria-live="polite"></div><footer>MARKET ADVENTURE · v0.6.0</footer></main>
 <script>
 'use strict';
 // [價格(kcal), 全穀雜糧(碗), 豆魚蛋肉(份), 乳品(杯), 蔬菜(份), 水果(份), 油脂(茶匙), 堅果(份)]
@@ -121,6 +122,37 @@ snack:[
  {name:'飲料店',items:[F('白開水','500mL',0,0),F('無糖茶','500mL',0,0),F('鮮奶','240mL',150,0,0,1),F('無糖豆漿','300mL',110,0,1.5),F('微糖紅茶','500mL',100,0),F('珍珠奶茶','500mL',450,.5,0,.2,0,0,2),F('全糖果汁飲料','400mL',220,0)]},
  {name:'街頭點心',items:[F('烤地瓜','150g',190,.7),F('茶葉蛋','1顆',80,0,1),F('車輪餅','1個',200,.5,0,0,0,0,1.5),F('雞蛋糕','1小份',220,.5,.5,0,0,0,1.5),F('鹽酥雞','1小份',400,.2,2.5,0,0,0,5),F('豆花','1碗（含糖水）',220,0,1.3)]}
 ]};
+
+// Expanded Taiwan market catalog. Portions, energy and food equivalents are illustrative estimates.
+foods.breakfast[0].items.push(F('起司蛋吐司','1份',340,.9,1,0.3,0,0,2),F('里肌蛋漢堡','1個',440,1,2,0,.2,0,3),F('玉米蛋餅','1份',340,.9,1,0,0,0,2),F('薯餅','1片',150,.35,0,0,0,0,2));
+foods.breakfast[1].items.push(F('小籠包','5顆',360,1.1,1.5,0,0,0,2),F('鮮肉包','1顆',260,.8,1,0,0,0,1.5),F('菜包','1顆',220,.8,.3,0,.5,0,1),F('白粥','1碗',140,.5),F('荷包蛋','1顆',100,0,1,0,0,0,.5));
+foods.breakfast[2].items.push(F('飯糰（鮭魚）','1顆',210,.7,.5,0,0,0,.3),F('溏心蛋','1顆',80,0,1),F('低脂鮮奶','240mL',120,0,0,1),F('綜合水果盒','1盒',110,0,0,0,0,1.5),F('無調味堅果','10g',60,0,0,0,0,0,0,1));
+foods.breakfast.push(
+{name:'麵包坊',items:[F('全麥吐司','2片',180,.65),F('奶油餐包','1個',190,.5,0,0,0,0,2),F('紅豆麵包','1個',280,.8,.3,0,0,0,1.5),F('菠蘿麵包','1個',330,.8,0,0,0,0,3.5),F('可頌','1個',270,.6,0,0,0,0,4),F('原味貝果','1個',250,.9),F('葡萄乾核桃麵包','1片',190,.5,0,0,0,.2,1,.5),F('鮮奶','240mL',150,0,0,1)]},
+{name:'清粥小菜',items:[F('地瓜稀飯','1碗',180,.65),F('白粥','1碗',140,.5),F('滷蛋','1顆',80,0,1),F('蒸嫩豆腐','1份',90,0,1.3),F('炒空心菜','1盤',90,0,0,0,1.5,0,1),F('煎魚','1份',210,0,2.5,0,0,0,2),F('涼拌小黃瓜','1盤',65,0,0,0,1,0,.5),F('肉鬆','20g',90,0,.6,0,0,0,1)]},
+{name:'早午餐咖啡館',items:[F('雞肉全麥捲餅','1份',370,1,2,0,.7,0,2),F('蔬菜歐姆蛋','1份',240,0,2,0,.8,0,2),F('優格水果杯','1杯',210,0,0,.8,0,1),F('燕麥鮮奶碗','1碗',290,.7,0,1,0,0,0),F('花生醬吐司','2片',300,.7,0,0,0,0,1,1),F('烤馬鈴薯','1份',160,.55,0,0,0,0,.4),F('無糖鮮奶茶','350mL',95,0,0,.5),F('美式鬆餅','2片',310,.8,.4,0,0,0,2)]});
+foods.lunch[0].items.push(F('三杯雞便當','1盒',780,1.5,3,0,1.2,0,5),F('滷牛腱便當','1盒',710,1.5,3,0,1.5,0,3),F('香煎鯖魚便當','1盒',750,1.5,3,0,1.5,0,4),F('素食便當','1盒',650,1.5,2,0,2,0,4));
+foods.lunch[1].items.push(F('陽春麵','1碗',320,1.1,.2,0,.2,0,1),F('麻醬麵','1碗',490,1.3,.4,0,.2,0,2,1),F('雞肉飯','1碗',430,1.1,1.5,0,0,0,2.5),F('肉羹米粉','1碗',430,1,1.5,0,.2,0,1.5),F('紫菜蛋花湯','1碗',70,0,.7,0,.2,0,.2),F('水餃','10顆',520,1.5,2,0,.5,0,2));
+foods.lunch[2].items.push(F('滷雞胸肉','1份',160,0,3,0,0,0,.5),F('蒸南瓜','1份',100,.35),F('炒菠菜','1盤',95,0,0,0,1.5,0,1.5),F('涼拌海帶','1盤',70,0,0,0,1,0,.5),F('蒸蛋','1份',100,0,1.2),F('芭樂','1盒',90,0,0,0,0,1.5));
+foods.lunch.push(
+{name:'日式料理店',items:[F('鮭魚飯糰','1顆',230,.8,.7,0,0,0,.5),F('鮭魚定食','1套',700,1.3,3,0,1.5,0,3),F('親子丼','1碗',650,1.6,3,0,.3,0,2),F('豬排咖哩飯','1盤',850,1.8,3,0,.6,0,6),F('蕎麥冷麵','1份',350,1.2,.3,0,0,0,1),F('毛豆','80g可食部',110,0,1.5),F('海帶芽味噌湯','1碗',50,0,.3,0,.3),F('茶碗蒸','1份',95,0,1.1)]},
+{name:'漢堡速食店',items:[F('牛肉漢堡','1個',430,1,2,0,.2,0,3),F('炸雞漢堡','1個',510,1,2.5,0,.2,0,4),F('烤雞肉捲','1份',390,1,2,0,.5,0,2),F('小份薯條','1份',230,.5,0,0,0,0,3),F('雞塊','6塊',300,.3,2,0,0,0,4),F('玉米濃湯','1杯',150,.3,.2,.2,0,0,1),F('生菜沙拉','1盒',65,0,0,0,1.2,0,.5),F('無糖茶','500mL',0,0),F('汽水','350mL',140,0)]},
+{name:'異國料理店',items:[F('越南雞肉河粉','1碗',480,1.3,2.5,0,.7,0,1),F('泰式打拋豬飯','1盤',740,1.5,3,0,.7,0,5),F('韓式拌飯','1碗',650,1.5,2,0,2,0,3),F('番茄海鮮義大利麵','1盤',610,1.5,2.5,0,1,0,3),F('蔬菜春捲','2捲',210,.5,.5,0,1,0,.5),F('烤雞沙拉','1盒',260,0,2.5,0,2,0,2),F('原味優格','200g',140,0,0,.8),F('柳橙','1顆',70,0,0,0,0,1)]});
+foods.dinner[0].items.push(F('臭豆腐','1份',360,0,2.5,0,.4,0,5),F('大腸包小腸','1份',520,1.1,1.5,0,.2,0,5),F('胡椒餅','1個',380,1,1.5,0,0,0,2.5),F('章魚燒','6顆',320,.7,1,0,.2,0,2.5),F('滷味蔬菜拼盤','1份',160,0,.5,0,2,0,1));
+foods.dinner[1].items.push(F('清燉雞湯','1碗',150,0,1.8,0,.2,0,1),F('蒜炒空心菜','1盤',95,0,0,0,1.5,0,1.5),F('三杯杏鮑菇','1盤',180,0,.3,0,1.2,0,3),F('蔥爆牛肉','1份',280,0,3,0,.4,0,3),F('蒸地瓜','150g',190,.7),F('鳳梨','1碗',85,0,0,0,0,1.3));
+foods.dinner[2].items.push(F('高麗菜','1盤',45,0,0,0,1.5),F('金針菇','1盤',35,0,0,0,1),F('板豆腐','1份',110,0,1.6),F('鯛魚片','1盤',130,0,2.5),F('豬肉片','1盤',230,0,3,0,0,0,1.5),F('南瓜','1盤',110,.4),F('火鍋丸子','4顆',190,.2,1.5,0,0,0,2));
+foods.dinner.push(
+{name:'水餃鍋貼店',items:[F('高麗菜水餃','10顆',500,1.5,2,0,.6,0,2),F('韭菜水餃','10顆',510,1.5,2,0,.6,0,2),F('玉米水餃','10顆',520,1.7,1.8,0,.4,0,2),F('鍋貼','10顆',650,1.5,2,0,.5,0,5),F('酸辣湯','1碗',130,.15,1,0,.5,0,1),F('燙青菜','1盤',85,0,0,0,1.5,0,1),F('無糖豆漿','300mL',110,0,1.5),F('涼拌豆干','1盤',130,0,1.5,0,0,0,1)]},
+{name:'滷味鹽水雞',items:[F('鹽水雞胸','1份',170,0,3,0,0,0,.7),F('滷雞腿','1支',260,0,3,0,0,0,2),F('滷豆干','1份',120,0,1.5,0,0,0,1),F('海帶','1份',40,0,0,0,1,0,.3),F('高麗菜','1份',65,0,0,0,1.5,0,.6),F('花椰菜','1份',70,0,0,0,1.5,0,.5),F('玉米筍','1份',45,0,0,0,1),F('米血糕','1份',160,.5,.4,0,0,0,1),F('蒸地瓜','150g',190,.7)]},
+{name:'西式餐廳',items:[F('番茄肉醬義大利麵','1盤',620,1.6,2,0,.7,0,3),F('海鮮燉飯','1盤',680,1.6,2.5,.2,.6,0,3.5),F('烤雞腿套餐','1套',720,1.3,3,0,1.5,0,4),F('起司披薩','2片',500,1.3,.4,.7,.3,0,3),F('烤時蔬','1盤',130,0,0,0,2,0,2),F('南瓜濃湯','1碗',180,.4,0,.3,0,0,1.5),F('原味優格','200g',140,0,0,.8),F('水果沙拉','1碗',125,0,0,0,0,1.8)]});
+foods.snack[0].items.push(F('小番茄','1盒',55,0,0,0,0,1),F('葡萄','1碗',100,0,0,0,0,1.5),F('奇異果','1顆',60,0,0,0,0,1),F('鳳梨','1盒',85,0,0,0,0,1.3),F('西瓜','1碗',70,0,0,0,0,1),F('核桃','10g',65,0,0,0,0,0,0,1));
+foods.snack[1].items.push(F('無糖鮮奶茶','500mL',155,0,0,.8),F('半糖鮮奶茶','500mL',245,0,0,.8),F('無糖烏龍茶','500mL',0,0),F('代糖汽水','330mL',5,0),F('蜂蜜檸檬','500mL',180,0),F('可可牛奶','240mL',210,0,0,1),F('運動飲料','500mL',125,0));
+foods.snack[2].items.push(F('雞排','1片',560,.4,3.5,0,0,0,7),F('甜不辣','1份',250,.4,1,0,0,0,3),F('蔥油餅','1份',320,.9,0,0,0,0,3),F('烤玉米','1支',220,.6,0,0,0,0,1),F('紅豆湯','1碗',230,.7,.3),F('烤香腸','1支',220,0,1.3,0,0,0,3));
+foods.snack.push(
+{name:'冰品甜點屋',items:[F('霜淇淋','1支',200,.2,0,.4,0,0,2),F('芒果冰','1碗',300,0,0,.2,0,1,1),F('紅豆牛奶冰','1碗',330,.6,.2,.4,0,0,1),F('布丁','1杯',140,0,.3,.3,0,0,.5),F('巧克力蛋糕','1片',330,.5,.4,.1,0,0,4),F('仙草凍','1碗（微糖）',110,0),F('原味優格','200g',140,0,0,.8),F('優格水果杯','1杯',210,0,0,.8,0,1)]},
+{name:'超商補給站',items:[F('鮪魚飯糰','1顆',220,.7,.6,0,0,0,.5),F('烤地瓜','150g',190,.7),F('茶葉蛋','1顆',80,0,1),F('鮮奶','240mL',150,0,0,1),F('原味起司','1片',65,0,0,.35,0,0,.3),F('無調味綜合堅果','10g',60,0,0,0,0,0,0,1),F('綜合水果盒','1盒',110,0,0,0,0,1.5),F('海苔','1小包',35,0,0,0,.2,0,.4),F('瓶裝水','600mL',0,0)]},
+{name:'傳統糕餅舖',items:[F('鳳梨酥','1個',180,.35,0,0,0,0,2),F('綠豆糕','1塊',120,.35,.2,0,0,0,1),F('花生麻糬','1顆',150,.35,0,0,0,0,1,.5),F('芝麻湯圓','3顆',240,.5,0,0,0,0,2,.5),F('黑糖發糕','1塊',180,.55),F('原味米餅','1小包',110,.35,0,0,0,0,.4),F('蒸芋頭','100g',120,.45),F('無糖芝麻豆漿','300mL',150,0,1.5,0,0,0,0,.5)]});
+
 const roles=[
  {name:'小安',age:13,h:153,w:44,sex:'f',pa:1.16,life:'每天步行上學，課後喜歡閱讀。'},
  {name:'阿哲',age:14,h:166,w:54,sex:'m',pa:1.13,life:'搭公車上學，午休偶爾打球。'},
@@ -177,15 +209,15 @@ $('map').replaceChildren();if(!window.Phaser){$('play').classList.add('fallback'
 class Market extends Phaser.Scene{
  constructor(){super('market')}
  create(){scene=this;this.keys=this.input.keyboard.createCursorKeys();this.wasd=this.input.keyboard.addKeys('W,A,S,D');this.input.on('pointerdown',this.onGround,this);this.scale.on('resize',this.layoutCamera,this);this.rebuildWorld();}
- rebuildWorld(){worldReady=false;this.target=null;this.player=null;this.tweens.killAll();this.children.removeAll(true);const stores=foods[stages[state.step].key],phase=state.step;const W=900,H=500;const evening=phase>=4;
- this.add.rectangle(450,250,6000,6000,evening?0x6e8e87:0xadc19c);
- const g=this.add.graphics();g.fillStyle(evening?0x839591:0xc6d2b1);g.fillRect(-3000,200,6900,300);
- g.fillStyle(0xc5b89d);g.fillRect(-3000,238,6900,162);g.fillStyle(0xe2d2b4);g.fillRect(-3000,224,6900,14);g.fillRect(-3000,400,6900,14);
+ rebuildWorld(){worldReady=false;this.target=null;this.player=null;this.tweens.killAll();this.children.removeAll(true);const stores=foods[stages[state.step].key],phase=state.step;const W=stores.length*275+75,H=500;this.worldWidth=W;this.exitX=W-50;const evening=phase>=4;
+ this.add.rectangle(W/2,250,W+6000,6000,evening?0x6e8e87:0xadc19c);
+ const g=this.add.graphics();g.fillStyle(evening?0x839591:0xc6d2b1);g.fillRect(-3000,200,W+6000,300);
+ g.fillStyle(0xc5b89d);g.fillRect(-3000,238,W+6000,162);g.fillStyle(0xe2d2b4);g.fillRect(-3000,224,W+6000,14);g.fillRect(-3000,400,W+6000,14);
  g.lineStyle(1,0xa99e86,.38);for(let x=0;x<W;x+=44){g.lineBetween(x,238,x,400)}for(let y=238;y<400;y+=40)g.lineBetween(0,y,W,y);
- g.fillStyle(0x647d55);g.fillRect(-3000,415,6900,3000);g.fillStyle(0x9eaa77);g.fillRect(-3000,425,6900,3000);
- for(let i=0;i<10;i++){const x=22+i*94;this.add.ellipse(x,455,42,15,0x2a4433,.22);this.add.rectangle(x,442,8,32,0x84654a);this.add.circle(x,421,22,0x477553);this.add.circle(x-8,413,12,0x699163)}
- this.stalls=[];const palette=[0xc7794f,0x559a88,0x8a83b5];
- stores.forEach((s,i)=>{const x=135+i*275,base=palette[i];this.add.rectangle(x+5,126,254,180,0x3c4c36,.25);
+ g.fillStyle(0x647d55);g.fillRect(-3000,415,W+6000,3000);g.fillStyle(0x9eaa77);g.fillRect(-3000,425,W+6000,3000);
+ for(let i=0;i<Math.ceil(W/94);i++){const x=22+i*94;this.add.ellipse(x,455,42,15,0x2a4433,.22);this.add.rectangle(x,442,8,32,0x84654a);this.add.circle(x,421,22,0x477553);this.add.circle(x-8,413,12,0x699163)}
+ this.stalls=[];const palette=[0xc7794f,0x559a88,0x8a83b5,0xbc9a45,0x647fa4,0x9b6c7c];
+ stores.forEach((s,i)=>{const x=135+i*275,base=palette[i%palette.length];this.add.rectangle(x+5,126,254,180,0x3c4c36,.25);
  const rect=this.add.rectangle(x,120,248,176,0xf3dfb6).setStrokeStyle(3,0x6e614c);
  this.add.rectangle(x,40,258,36,base);this.add.rectangle(x,58,254,12,0x4d5747);this.add.text(x,39,s.name,{fontFamily:'sans-serif',fontSize:'22px',color:'#fff6df',fontStyle:'bold'}).setOrigin(.5);
  this.add.rectangle(x,137,64,84,0x806248);this.add.rectangle(x,135,48,66,0xa78660);this.add.circle(x+15,140,4,0xf4cf83);
@@ -195,16 +227,17 @@ class Market extends Phaser.Scene{
  const mark=this.add.text(x,218,'▼',{fontSize:'20px',color:'#fff2c4',stroke:'#61543d',strokeThickness:3}).setOrigin(.5);this.tweens.add({targets:mark,y:212,duration:650,yoyo:true,repeat:-1});
  const zone=this.add.zone(x,120,248,176).setInteractive({useHandCursor:true});zone.on('pointerdown',()=>{if(!worldReady||activeModal())return;this.target=null;this.last=i;this.player.setPosition(x,237);this.nameTag.setPosition(x,185);openShop(i)});
  this.stalls.push({x,rect,mark})});
- for(let i=0;i<2;i++){const x=20+i*860;this.add.rectangle(x,220,8,55,0x5f5949);this.add.circle(x,188,11,0xfde3a1);if(evening)this.add.circle(x,188,27,0xffd987,.12)}
+ for(let i=0;i<Math.ceil(W/550)+1;i++){const x=Math.min(W-20,20+i*550);this.add.rectangle(x,220,8,55,0x5f5949);this.add.circle(x,188,11,0xfde3a1);if(evening)this.add.circle(x,188,27,0xffd987,.12)}
+ const exitMark=this.add.text(this.exitX,278,'➜',{fontSize:'34px',color:'#fff2c4',stroke:'#61543d',strokeThickness:4}).setOrigin(.5);this.tweens.add({targets:exitMark,x:this.exitX+9,duration:600,yoyo:true,repeat:-1});
  this.player=this.add.container(75,350,[this.add.ellipse(0,18,40,13,0x213329,.26),this.add.rectangle(-7,12,11,18,0x3f4d57),this.add.rectangle(7,12,11,18,0x3f4d57),this.add.rectangle(0,-3,29,33,0x447cbd).setStrokeStyle(2,0x2d5279),this.add.rectangle(0,-3,12,19,0xdfb55d),this.add.circle(0,-25,16,0xe9b88a),this.add.rectangle(0,-36,29,8,0x544031),this.add.circle(-5,-23,2,0x3a3028),this.add.circle(5,-23,2,0x3a3028)]).setDepth(5);
  this.nameTag=this.add.text(75,298,state.role.name,{fontSize:'17px',color:'#fff6de',backgroundColor:'#354d40',padding:{x:6,y:3}}).setOrigin(.5).setDepth(6);
  this.last=-1;this.target=null;this.exitArmed=true;this.cameras.main.fadeIn(180,30,50,42);worldReady=true;this.layoutCamera()}
- layoutCamera(){if(!this.player)return;const w=this.scale.width,h=this.scale.height;if(!w||!h)return;const narrow=w/h<1.05;const z=narrow?Math.min(h/600,Math.max(w/900,0.78)):Math.min(w/900,h/500);const half=w/(2*z);const cx=half>=450?450:Phaser.Math.Clamp(this.player.x,half,900-half);const cy=210;this.cameras.main.setZoom(z);this.cameras.main.centerOn(cx,cy);const x=(850-cx)*z+w/2,y=(320-cy)*z+h/2;const next=$('next');next.style.left=Math.min(w-54,Math.max(54,x))+'px';next.style.right='auto';next.style.top=y+'px';next.classList.toggle('offscreen',x>w+15||x<0)}
- onGround(p){if(!worldReady||activeModal())return;const point=this.cameras.main.getWorldPoint(p.x,p.y);if(point.y<225||point.y>417)return;this.target={x:Phaser.Math.Clamp(point.x,25,875),y:point.y};const ring=this.add.circle(point.x,point.y,9,0xffd878,.7).setStrokeStyle(2,0xffffff);this.tweens.add({targets:ring,scale:2.4,alpha:0,duration:350,onComplete:()=>ring.destroy()})}
+ layoutCamera(){if(!this.player)return;const w=this.scale.width,h=this.scale.height;if(!w||!h)return;const narrow=w/h<1.05;const z=narrow?Math.min(h/600,Math.max(w/900,0.78)):Math.min(w/900,h/500);const half=w/(2*z);const W=this.worldWidth||900;const cx=half>=W/2?W/2:Phaser.Math.Clamp(this.player.x,half,W-half);const cy=210;this.cameras.main.setZoom(z);this.cameras.main.centerOn(cx,cy);const x=(this.exitX-cx)*z+w/2,y=(320-cy)*z+h/2;const next=$('next');next.style.left=Math.min(w-54,Math.max(54,x))+'px';next.style.right='auto';next.style.top=y+'px';next.classList.toggle('offscreen',x>w+15||x<0)}
+ onGround(p){if(!worldReady||activeModal())return;const point=this.cameras.main.getWorldPoint(p.x,p.y);if(point.y<225||point.y>417)return;this.target={x:Phaser.Math.Clamp(point.x,25,this.worldWidth-25),y:point.y};const ring=this.add.circle(point.x,point.y,9,0xffd878,.7).setStrokeStyle(2,0xffffff);this.tweens.add({targets:ring,scale:2.4,alpha:0,duration:350,onComplete:()=>ring.destroy()})}
  highlight(i){this.stalls.forEach((s,j)=>{s.rect.setStrokeStyle(i===j?5:3,i===j?0x427f55:0x6e614c);if(visits.has(j))s.mark.setText('✓').setColor('#d5f2bb')})}
  update(t,dt){if(!worldReady||!this.player||activeModal()||state.finished)return;let dx=0,dy=0;if(this.keys.left.isDown||this.wasd.A.isDown||held==='left')dx--;if(this.keys.right.isDown||this.wasd.D.isDown||held==='right')dx++;if(this.keys.up.isDown||this.wasd.W.isDown||held==='up')dy--;if(this.keys.down.isDown||this.wasd.S.isDown||held==='down')dy++;if(dx||dy)this.target=null;else if(this.target){const x=this.target.x-this.player.x,y=this.target.y-this.player.y;if(Math.hypot(x,y)<7)this.target=null;else{dx=x;dy=y}}
- const len=Math.hypot(dx,dy)||1;this.player.x=Phaser.Math.Clamp(this.player.x+dx/len*Math.min(dt,40)*.24,25,875);this.player.y=Phaser.Math.Clamp(this.player.y+dy/len*Math.min(dt,40)*.24,229,410);this.nameTag.setPosition(this.player.x,this.player.y-52);this.layoutCamera();
- const walking=!!(dx||dy);const limbs=this.player.list;if(limbs&&limbs.length>2){const stride=walking?Math.sin(t/80)*4:0;limbs[1].y=12+stride;limbs[2].y=12-stride;}if(this.player.x<795)this.exitArmed=true;if(this.exitArmed&&this.player.x>=845){this.exitArmed=false;this.target=null;$('next').onclick();return}
+ const len=Math.hypot(dx,dy)||1;this.player.x=Phaser.Math.Clamp(this.player.x+dx/len*Math.min(dt,40)*.32,25,this.worldWidth-25);this.player.y=Phaser.Math.Clamp(this.player.y+dy/len*Math.min(dt,40)*.32,229,410);this.nameTag.setPosition(this.player.x,this.player.y-52);this.layoutCamera();
+ const walking=!!(dx||dy);const limbs=this.player.list;if(limbs&&limbs.length>2){const stride=walking?Math.sin(t/80)*4:0;limbs[1].y=12+stride;limbs[2].y=12-stride;}if(this.player.x<this.exitX-55)this.exitArmed=true;if(this.exitArmed&&this.player.x>=this.exitX-5){this.exitArmed=false;this.target=null;$('next').onclick();return}
  let near=-1;if(this.player.y<248)this.stalls.forEach((s,i)=>{if(Math.abs(s.x-this.player.x)<53)near=i});if(near>=0&&near!==this.last){this.target=null;this.last=near;openShop(near)}else this.last=near
  }}
 try{game=new Phaser.Game({type:Phaser.AUTO,width:900,height:500,parent:'map',backgroundColor:'#adc19c',scene:Market,scale:{mode:Phaser.Scale.RESIZE},render:{antialias:true},input:{keyboard:{capture:[37,38,39,40]}}})}catch(e){worldReady=false;$('play').classList.add('fallback');$('map').textContent='地圖無法載入，請點選下方店家。'}}
