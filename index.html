@@ -96,7 +96,7 @@ body.in-game footer{display:none}
 <div id="shopModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="window"><div class="windowhead"><span aria-hidden="true">🏪</span><h3 id="shopTitle"></h3><button id="shopClose" aria-label="離開商店">✕</button></div><div class="windowbody"><p id="shopGreeting"></p><div class="menu" id="menu"></div></div><div class="windowfoot"><strong id="shopBalance"></strong><button id="shopBack" class="primary">返回市場</button></div></div></div>
 <div id="bagModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bagTitle"><div class="window"><div class="windowhead"><h3 id="bagTitle">購物袋</h3><button id="bagClose" aria-label="關閉購物袋">✕</button></div><div class="windowbody"><h3>本關商品</h3><div id="cart" class="bag-grid"></div><h3 style="margin-top:20px">先前已購商品</h3><div id="history"></div></div><div class="windowfoot"><strong id="bagTotal"></strong><button id="bagBack" class="primary">返回市場</button></div></div></div>
 <div id="travelModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="travelTitle"><div class="window"><div class="windowhead"><h3 id="travelTitle">準備出發</h3><button id="travelClose" aria-label="繼續逛街">✕</button></div><div class="windowbody"><h2 id="travelNext"></h2><p id="travelMessage"></p><div id="travelReceipt" class="log"></div></div><div class="windowfoot"><button id="travelBack">繼續逛街</button><button id="travelGo" class="primary">出發 →</button></div></div></div>
-<section id="result" class="hidden"></section><div id="toast" class="hidden" role="status" aria-live="polite"></div><footer>MARKET ADVENTURE · v0.6.0</footer></main>
+<section id="result" class="hidden"></section><div id="toast" class="hidden" role="status" aria-live="polite"></div><footer>MARKET ADVENTURE · v0.7.0</footer></main>
 <script>
 'use strict';
 // [價格(kcal), 全穀雜糧(碗), 豆魚蛋肉(份), 乳品(杯), 蔬菜(份), 水果(份), 油脂(茶匙), 堅果(份)]
@@ -153,6 +153,12 @@ foods.snack.push(
 {name:'超商補給站',items:[F('鮪魚飯糰','1顆',220,.7,.6,0,0,0,.5),F('烤地瓜','150g',190,.7),F('茶葉蛋','1顆',80,0,1),F('鮮奶','240mL',150,0,0,1),F('原味起司','1片',65,0,0,.35,0,0,.3),F('無調味綜合堅果','10g',60,0,0,0,0,0,0,1),F('綜合水果盒','1盒',110,0,0,0,0,1.5),F('海苔','1小包',35,0,0,0,.2,0,.4),F('瓶裝水','600mL',0,0)]},
 {name:'傳統糕餅舖',items:[F('鳳梨酥','1個',180,.35,0,0,0,0,2),F('綠豆糕','1塊',120,.35,.2,0,0,0,1),F('花生麻糬','1顆',150,.35,0,0,0,0,1,.5),F('芝麻湯圓','3顆',240,.5,0,0,0,0,2,.5),F('黑糖發糕','1塊',180,.55),F('原味米餅','1小包',110,.35,0,0,0,0,.4),F('蒸芋頭','100g',120,.45),F('無糖芝麻豆漿','300mL',150,0,1.5,0,0,0,0,.5)]});
 
+// Pixel artwork pilot: original gameplay remains available if an asset is missing.
+const pixelKeys=["morning-bg","road","sidewalk","breakfast","soy","convenience","lamp","bench","tree","scooter","mailbox"];
+const pixelLocal={};
+const pixelPath=k=>pixelLocal[k]||'assets/pixel/'+k+'.webp';
+const pixelMode=new URLSearchParams(location.search).get('art')==='local';
+if(pixelMode){const holder=document.createElement('div');holder.style.cssText='margin:16px auto 0;max-width:420px;text-align:left;font-size:14px';const label=document.createElement('label');label.textContent='載入本機像素美術素材（可多選 WebP）';const picker=document.createElement('input');picker.type='file';picker.multiple=true;picker.accept='.webp';picker.style.cssText='display:block;max-width:100%;margin:8px 0';const status=document.createElement('p');status.textContent='未載入素材時會使用原版場景。';picker.onchange=()=>{for(const file of picker.files){const k=file.name.replace(/\.webp$/i,'');if(!pixelKeys.includes(k))continue;if(pixelLocal[k])URL.revokeObjectURL(pixelLocal[k]);pixelLocal[k]=URL.createObjectURL(file)}status.textContent='已載入 '+Object.keys(pixelLocal).length+' / '+pixelKeys.length+' 項素材'};label.append(picker);holder.append(label,status);$('titleScreen').append(holder)}
 const roles=[
  {name:'小安',age:13,h:153,w:44,sex:'f',pa:1.16,life:'每天步行上學，課後喜歡閱讀。'},
  {name:'阿哲',age:14,h:166,w:54,sex:'m',pa:1.13,life:'搭公車上學，午休偶爾打球。'},
@@ -208,6 +214,9 @@ if(game){game.destroy(true);game=null;scene=null}
 $('map').replaceChildren();if(!window.Phaser){$('play').classList.add('fallback');$('map').textContent='地圖暫時無法載入，仍可點選店家完成遊戲。';return}
 class Market extends Phaser.Scene{
  constructor(){super('market')}
+ preload(){for(const k of pixelKeys)this.load.image('pixel-'+k,pixelPath(k))}
+ hasArt(k){return this.textures.exists('pixel-'+k)}
+ art(k,x,y,w,h){if(!this.hasArt(k))return null;const im=this.add.image(x,y,'pixel-'+k).setOrigin(0,0);if(h==null){h=w*im.height/im.width}im.setDisplaySize(w,h);return im}
  create(){scene=this;this.keys=this.input.keyboard.createCursorKeys();this.wasd=this.input.keyboard.addKeys('W,A,S,D');this.input.on('pointerdown',this.onGround,this);this.scale.on('resize',this.layoutCamera,this);this.rebuildWorld();}
  rebuildWorld(){worldReady=false;this.target=null;this.player=null;this.tweens.killAll();this.children.removeAll(true);const stores=foods[stages[state.step].key],phase=state.step;const W=stores.length*275+75,H=500;this.worldWidth=W;this.exitX=W-50;const evening=phase>=4;
  this.add.rectangle(W/2,250,W+6000,6000,evening?0x6e8e87:0xadc19c);
@@ -215,19 +224,20 @@ class Market extends Phaser.Scene{
  g.fillStyle(0xc5b89d);g.fillRect(-3000,238,W+6000,162);g.fillStyle(0xe2d2b4);g.fillRect(-3000,224,W+6000,14);g.fillRect(-3000,400,W+6000,14);
  g.lineStyle(1,0xa99e86,.38);for(let x=0;x<W;x+=44){g.lineBetween(x,238,x,400)}for(let y=238;y<400;y+=40)g.lineBetween(0,y,W,y);
  g.fillStyle(0x647d55);g.fillRect(-3000,415,W+6000,3000);g.fillStyle(0x9eaa77);g.fillRect(-3000,425,W+6000,3000);
- for(let i=0;i<Math.ceil(W/94);i++){const x=22+i*94;this.add.ellipse(x,455,42,15,0x2a4433,.22);this.add.rectangle(x,442,8,32,0x84654a);this.add.circle(x,421,22,0x477553);this.add.circle(x-8,413,12,0x699163)}
+ const pixel=phase===0&&this.hasArt('morning-bg');if(pixel){this.art('morning-bg',0,-70,W,294);this.art('sidewalk',0,195,W,43);this.art('road',0,238,W,162);this.art('sidewalk',0,400,W,90)}
+ if(!pixel)for(let i=0;i<Math.ceil(W/94);i++){const x=22+i*94;this.add.ellipse(x,455,42,15,0x2a4433,.22);this.add.rectangle(x,442,8,32,0x84654a);this.add.circle(x,421,22,0x477553);this.add.circle(x-8,413,12,0x699163)}
  this.stalls=[];const palette=[0xc7794f,0x559a88,0x8a83b5,0xbc9a45,0x647fa4,0x9b6c7c];
- stores.forEach((s,i)=>{const x=135+i*275,base=palette[i%palette.length];this.add.rectangle(x+5,126,254,180,0x3c4c36,.25);
- const rect=this.add.rectangle(x,120,248,176,0xf3dfb6).setStrokeStyle(3,0x6e614c);
+ stores.forEach((s,i)=>{const x=135+i*275,base=palette[i%palette.length];const artKey=['breakfast','soy','convenience'][i];let rect;if(pixel&&artKey&&this.hasArt(artKey)){const tex=this.textures.get('pixel-'+artKey).getSourceImage();const height=250*tex.height/tex.width;this.art(artKey,x-125,224-height,250,height);rect=this.add.rectangle(x,224-height/2,250,height,0xffffff,0).setStrokeStyle(0,0xffffff);this.add.text(x,46,s.name,{fontFamily:'sans-serif',fontSize:'19px',color:'#fff6df',backgroundColor:'#304b42',padding:{x:12,y:5},fontStyle:'bold'}).setOrigin(.5)}else{this.add.rectangle(x+5,126,254,180,0x3c4c36,.25);
+ rect=this.add.rectangle(x,120,248,176,0xf3dfb6).setStrokeStyle(3,0x6e614c);
  this.add.rectangle(x,40,258,36,base);this.add.rectangle(x,58,254,12,0x4d5747);this.add.text(x,39,s.name,{fontFamily:'sans-serif',fontSize:'22px',color:'#fff6df',fontStyle:'bold'}).setOrigin(.5);
  this.add.rectangle(x,137,64,84,0x806248);this.add.rectangle(x,135,48,66,0xa78660);this.add.circle(x+15,140,4,0xf4cf83);
  [-79,79].forEach(dx=>{this.add.rectangle(x+dx,112,63,54,0x786b50);this.add.rectangle(x+dx,112,53,44,0xb4d8d5);this.add.rectangle(x+dx,112,4,44,0xf2e0bc);this.add.rectangle(x+dx,112,53,4,0xf2e0bc)});
  for(let j=0;j<8;j++)this.add.rectangle(x-109+j*31,80,31,18,j%2?0xf7e9cf:base);
- this.add.rectangle(x,199,92,15,0xb7a180);this.add.ellipse(x,221,56,12,0xffffff,.30);
+ this.add.rectangle(x,199,92,15,0xb7a180)}this.add.ellipse(x,221,56,12,0xffffff,.30);
  const mark=this.add.text(x,218,'▼',{fontSize:'20px',color:'#fff2c4',stroke:'#61543d',strokeThickness:3}).setOrigin(.5);this.tweens.add({targets:mark,y:212,duration:650,yoyo:true,repeat:-1});
  const zone=this.add.zone(x,120,248,176).setInteractive({useHandCursor:true});zone.on('pointerdown',()=>{if(!worldReady||activeModal())return;this.target=null;this.last=i;this.player.setPosition(x,237);this.nameTag.setPosition(x,185);openShop(i)});
  this.stalls.push({x,rect,mark})});
- for(let i=0;i<Math.ceil(W/550)+1;i++){const x=Math.min(W-20,20+i*550);this.add.rectangle(x,220,8,55,0x5f5949);this.add.circle(x,188,11,0xfde3a1);if(evening)this.add.circle(x,188,27,0xffd987,.12)}
+ if(pixel){for(let x=8;x<W;x+=550)this.art('lamp',x,370,40,113);for(let x=200;x<W;x+=600)this.art('bench',x,420,86,53);for(let x=415;x<W;x+=640)this.art('tree',x,402,92,88);for(let x=657;x<W;x+=600)this.art('scooter',x,402,85,72);this.art('mailbox',W-135,418,46,65)}else for(let i=0;i<Math.ceil(W/550)+1;i++){const x=Math.min(W-20,20+i*550);this.add.rectangle(x,220,8,55,0x5f5949);this.add.circle(x,188,11,0xfde3a1);if(evening)this.add.circle(x,188,27,0xffd987,.12)}
  const exitMark=this.add.text(this.exitX,278,'➜',{fontSize:'34px',color:'#fff2c4',stroke:'#61543d',strokeThickness:4}).setOrigin(.5);this.tweens.add({targets:exitMark,x:this.exitX+9,duration:600,yoyo:true,repeat:-1});
  this.player=this.add.container(75,350,[this.add.ellipse(0,18,40,13,0x213329,.26),this.add.rectangle(-7,12,11,18,0x3f4d57),this.add.rectangle(7,12,11,18,0x3f4d57),this.add.rectangle(0,-3,29,33,0x447cbd).setStrokeStyle(2,0x2d5279),this.add.rectangle(0,-3,12,19,0xdfb55d),this.add.circle(0,-25,16,0xe9b88a),this.add.rectangle(0,-36,29,8,0x544031),this.add.circle(-5,-23,2,0x3a3028),this.add.circle(5,-23,2,0x3a3028)]).setDepth(5);
  this.nameTag=this.add.text(75,298,state.role.name,{fontSize:'17px',color:'#fff6de',backgroundColor:'#354d40',padding:{x:6,y:3}}).setOrigin(.5).setDepth(6);
